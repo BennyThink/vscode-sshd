@@ -1,0 +1,51 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - '**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+
+      - name: Build executables
+        shell: bash
+        env:
+          CGO_ENABLED: '0'
+        run: |
+          mkdir -p dist
+          for goos in linux darwin windows; do
+            for goarch in amd64 arm64; do
+              output="dist/gossh-${goos}-${goarch}"
+              if [[ "$goos" == windows ]]; then
+                output+=".exe"
+              fi
+              GOOS="$goos" GOARCH="$goarch" go build -trimpath -o "$output" .
+            done
+          done
+
+      - name: Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view -- "$GITHUB_REF_NAME" >/dev/null; then
+            gh release upload --clobber -- "$GITHUB_REF_NAME" dist/gossh-*
+          else
+            gh release create --verify-tag --generate-notes -- "$GITHUB_REF_NAME" dist/gossh-*
+          fi

@@ -1,6 +1,8 @@
 # gossh
 
-A minimal SSH server written in Go, intended mainly for Windows (it uses ConPTY, so it needs Windows 10 1809 or later). It also builds and runs on Linux and macOS.
+English · [简体中文](README.zh-CN.md)
+
+gossh is a minimal SSH server written in Go for Windows, Linux, and macOS. On Windows it uses ConPTY and requires Windows 10 version 1809 or later.
 
 - Authentication: password and/or `authorized_keys`. The `from="..."` option in authorized_keys is honoured.
 - Sessions: an interactive shell with a PTY (resizable), `ssh host cmd` with the command's exit code passed back, and selected `env` variables.
@@ -8,10 +10,20 @@ A minimal SSH server written in Go, intended mainly for Windows (it uses ConPTY,
 - TCP port forwarding: local (`ssh -L`, `ssh -D`) and remote (`ssh -R`). It can be limited with `-tcp-forwarding`, and turned off for a single key with the `no-port-forwarding` (or `restrict`) option in authorized_keys.
 - Agent forwarding, X11 forwarding, Unix-socket forwarding and subsystems such as sftp are rejected.
 
-## Build
+## Download or build
+
+[GitHub Releases](https://github.com/BennyThink/vscode-sshd/releases) provides executables for Windows, Linux, and macOS on amd64 and arm64.
+
+To build from source on Windows:
 
 ```powershell
 go build -o gossh.exe .
+```
+
+On Linux or macOS:
+
+```sh
+go build -o gossh .
 ```
 
 ## Usage
@@ -52,13 +64,14 @@ ssh -p 2222 -N -R 9000:127.0.0.1:3000 alice@host # host's 127.0.0.1:9000 -> loca
 go test ./...
 ```
 
-.\sshd.exe -user benny -disable-password -authorized-keys id_ed25519.pub -port 34222
+## VS Code Remote - SSH on Windows
 
-# for VS Code usage
-if you want to use this server as vscode ssh remote development
-i.e. windows with no admin privilidege
-you must name this binary as sshd.exe
+Installing Microsoft's OpenSSH Server on Windows requires administrator privileges. If you only have a standard user account, you can run gossh as your SSH server for VS Code Remote - SSH. Rename the gossh executable to `sshd.exe`, then start it as your user. This example enables public-key authentication on port 34222:
 
+```powershell
+.\sshd.exe -user alice -disable-password -authorized-keys id_ed25519.pub -port 34222
+```
 
-# License
-Apache License
+## License
+
+[Apache License 2.0](LICENSE)
